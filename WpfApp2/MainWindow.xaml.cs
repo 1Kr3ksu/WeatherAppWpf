@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Net.Http;
 using System.Windows;
 using System.Windows.Threading;
 using Wpf.Ui.Controls;
@@ -13,15 +12,9 @@ public partial class MainWindow : FluentWindow
     private readonly DispatcherTimer _weatherRefreshTimer;
     private readonly DispatcherTimer _clockTimer;
 
-    public MainWindow()
+    public MainWindow(WeatherApiService weatherApiService)
     {
         InitializeComponent();
-
-        var httpClient = new HttpClient();
-
-        var weatherApiService = new WeatherApiService(
-            httpClient,
-            "3ec7bebea7ca4ccfa0670749250512");
 
         DataContext = new MainViewModel(weatherApiService);
 

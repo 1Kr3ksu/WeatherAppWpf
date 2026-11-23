@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using WpfApp2.Models;
 using WpfApp2.Services;
+using System.Text.Json;
 
 namespace WpfApp2.ViewModels;
 
@@ -18,6 +19,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly DispatcherTimer _clockTimer;
 
     private string _city = string.Empty;
+    private string _loadedCity = string.Empty;
     private WeatherResponse? _weather;
     private bool _isLoading;
     private string _errorMessage = string.Empty;
@@ -49,6 +51,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         get => _city;
         set => SetProperty(ref _city, value);
+    }
+
+    public string LoadedCity
+    {
+        get => _loadedCity;
+        private set => SetProperty(ref _loadedCity, value);
     }
 
     public WeatherResponse? Weather
@@ -133,6 +141,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
 
+        var requestedCity = City.Trim();
         IsLoading = true;
 
         try
@@ -142,17 +151,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
             // Pobieranie aktualnej pogody
             var weather = await _weatherApiService
-                .GetCurrentWeatherAsync(City);
+                .GetCurrentWeatherAsync(requestedCity);
 
+            LoadedCity = requestedCity;
             Weather = weather;
 
-            // Zapis rzeczywistego momentu pobrania
             LastLoadedAt = DateTime.Now;
 
-            // Pobieranie prognozy na 3 dni
             try
             {
-                await LoadForecastAsync();
+                await LoadForecastAsync(requestedCity);
             }
             catch (HttpRequestException)
             {
@@ -167,13 +175,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (HttpRequestException)
         {
-            ErrorMessage =
-                "Nie znaleziono miasta lub wystąpił problem z połączeniem.";
+            ErrorMessage = "Nie udało się pobrać pogody";
         }
         catch (InvalidOperationException)
         {
-            ErrorMessage =
-                "Nie udało się odczytać danych pogodowych.";
+            ErrorMessage = "Nie udało się pobrać pogody";
+        }
+        catch (JsonException)
+        {
+            ErrorMessage = "Nie udało się pobrać pogody";
         }
         finally
         {
@@ -181,9 +191,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    private async Task LoadForecastAsync()
+    private async Task LoadForecastAsync(string city)
     {
-        var days = await _weatherApiService.GetForecastAsync(City);
+        var days = await _weatherApiService.GetForecastAsync(city);
 
         Forecast.Clear();
 
