@@ -9,6 +9,7 @@ namespace WpfApp2
     {
         private readonly HttpClient _httpClient;
         private readonly WeatherApiService _weatherApiService;
+        private readonly GeocodingService _geocodingService;
 
         public App()
         {
@@ -16,13 +17,16 @@ namespace WpfApp2
             _weatherApiService = new WeatherApiService(
                 _httpClient,
                 "3ec7bebea7ca4ccfa0670749250512");
+            _geocodingService = new GeocodingService(_httpClient);
         }
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
-            var mainWindow = new MainWindow(_weatherApiService);
+            var mainWindow = new MainWindow(
+                _weatherApiService,
+                _geocodingService);
             MainWindow = mainWindow;
             mainWindow.Show();
         }

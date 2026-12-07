@@ -42,12 +42,39 @@
                 <TextBlock Text="Miasto"
                            FontWeight="Bold" />
 
-                <ComboBox x:Name="CityComboBox"
-                          IsEditable="True"
-                          IsTextSearchEnabled="False"
-                          Text="{Binding City,
-                                         UpdateSourceTrigger=PropertyChanged}"
-                          Margin="0,5,0,10" />
+                <TextBox x:Name="CityTextBox"
+                         Text="{Binding City,
+                                        UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,5,0,0" />
+
+                <ListBox x:Name="CitySuggestionsListBox"
+                         ItemsSource="{Binding CitySuggestions}"
+                         SelectionChanged="CitySuggestionsListBox_SelectionChanged"
+                         MaxHeight="150"
+                         Margin="0,0,0,10">
+                    <ListBox.Style>
+                        <Style TargetType="ListBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasCitySuggestions}"
+                                             Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.Style>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayName}"
+                                       TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="{Binding SuggestionError}"
+                           Foreground="Red"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,5" />
 
                 <TextBlock Text="{Binding ErrorMessage}"
                            Foreground="Red"
@@ -76,27 +103,18 @@
                     </TextBlock.Style>
                 </TextBlock>
 
-                <TextBlock Text="Godzina"
+                <TextBlock Text="Godzina w mieście"
                            FontWeight="Bold" />
 
                 <TextBlock x:Name="TimeTextBlock"
-                           Margin="0,5,0,20"
-                           Text="{Binding ApiTime}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Text"
-                                    Value="{Binding ApiTime}" />
+                           Margin="0,5,0,10"
+                           Text="{Binding ApiTime}" />
 
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsLoading}"
-                                             Value="True">
-                                    <Setter Property="Text"
-                                            Value="Ładowanie" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                <TextBlock Text="Wysokość n.p.m."
+                           FontWeight="Bold" />
+
+                <TextBlock Text="{Binding LoadedElevationText}"
+                           Margin="0,5,0,20" />
 
                 <Button x:Name="RefreshButton"
                         Click="RefreshButton_Click"
